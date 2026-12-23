@@ -16,6 +16,14 @@ function escapeInfluxIdentifier(value) {
     return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
+// Keep the samples in memory and retry while the database is unreachable
+const WRITE_RETRY_OPTIONS = {
+    maxRetries: 1000000,
+    maxRetryTime: 24 * 60 * 60 * 1000,
+    maxRetryDelay: 30000,
+    maxBufferLines: 300000
+};
+
 function Influx(_settings, _log, _currentStorate) {
 
     var settings = _settings;               // Application settings
@@ -45,7 +53,7 @@ function Influx(_settings, _log, _currentStorate) {
             }
             try {
                 client = new InfluxDB(clientOptions);
-                writeApi = client.getWriteApi(settings.daqstore.organization, settings.daqstore.bucket, 'ms');
+                writeApi = client.getWriteApi(settings.daqstore.organization, settings.daqstore.bucket, 'ms', WRITE_RETRY_OPTIONS);
                 queryApi = client.getQueryApi(settings.daqstore.organization);
                 status = InfluxDBStatusEnum.OPEN;
             } catch (error) {
