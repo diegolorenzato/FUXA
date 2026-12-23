@@ -160,14 +160,14 @@ function Influx(_settings, _log, _currentStorate) {
                     measurement: tag.id,
                     tags,
                     fields,
-                    timestamp: new Date(tag.timestamp ?? new Date().getTime())
+                    timestamp: getSampleTime(tag.timestamp)
                 });
             } else {
                 const point = new Point(tag.id)
                     .tag('id', tag.id)
                     .tag('name', utils.getTagName(tag))
                     .tag('type', tag.type)
-                    .timestamp(new Date(tag.timestamp ?? new Date().getTime()));
+                    .timestamp(getSampleTime(tag.timestamp));
                 if (deviceName) {
                     point.tag('device', deviceName);
                 }
@@ -236,6 +236,12 @@ function Influx(_settings, _log, _currentStorate) {
                 reject(error);
             }
         });
+    }
+
+    // Whole seconds compress much better: about half the disk space for periodic samples
+    function getSampleTime(timestamp) {
+        const time = new Date(timestamp ?? Date.now()).getTime();
+        return new Date(settings.daqstore.roundToSeconds ? Math.round(time / 1000) * 1000 : time);
     }
 
     function writePoints(points) {
