@@ -112,6 +112,13 @@ function Influx(_settings, _log, _currentStorate) {
                     continue;
                 }
             }
+            // a tag without a usable value must not make the whole batch fail
+            if (!tag.daq?.enabled || utils.isNullOrUndefined(tag.value) || tag.value === '' || Number.isNaN(tag.value)) {
+                continue;
+            }
+            if (influxdbVersion !== VERSION_18_FLUX && !utils.isBoolean(tag.value) && !Number.isFinite(Number(tag.value))) {
+                continue;
+            }
             if (influxdbVersion === VERSION_18_FLUX) {
                 const tags = {
                     id: tag.id
