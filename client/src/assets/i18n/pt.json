@@ -1920,6 +1920,7 @@
     "dlg.app-settings-daqstore-token": "Símbolo",
     "dlg.app-settings-daqstore-bucket": "Balde",
     "dlg.app-settings-daqstore-organization": "Organização",
+    "dlg.app-settings-daqstore-round": "Arredondar a hora ao segundo (ocupa menos disco)",
     "dlg.app-settings-daqstore-retention": "Retenção",
     "dlg.app-settings-daqstore-database": "Nome do banco de dados",
     "dlg.app-settings-daqstore-username": "Nome de usuário",

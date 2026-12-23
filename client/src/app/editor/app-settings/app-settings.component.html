@@ -181,6 +181,10 @@
                                     <span>{{'dlg.app-settings-daqstore-organization' | translate}}</span>
                                     <input [(ngModel)]="settings.daqstore.organization" placeholder="" class="input-row" type="text">
                                 </div>
+                                <div class="my-form-field block mt15">
+                                    <span>{{'dlg.app-settings-daqstore-round' | translate}}</span>
+                                    <mat-slide-toggle color="primary" [(ngModel)]="settings.daqstore.roundToSeconds"></mat-slide-toggle>
+                                </div>
                             </div>
                             <div *ngSwitchCase="influxDB18">
                                 <div class="my-form-field block mt15 w100">

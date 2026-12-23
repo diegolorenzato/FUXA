@@ -1939,6 +1939,7 @@
     "dlg.app-settings-daqstore-token": "Token",
     "dlg.app-settings-daqstore-bucket": "Bucket",
     "dlg.app-settings-daqstore-organization": "Organization",
+    "dlg.app-settings-daqstore-round": "Round time to seconds (uses less disk)",
     "dlg.app-settings-daqstore-retention": "Retention",
     "dlg.app-settings-daqstore-database": "Database name",
     "dlg.app-settings-daqstore-username": "Username",

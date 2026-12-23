@@ -92,6 +92,8 @@ export class DaqStore {
     bucket?: string;
     database?: string;
     retention = DaqStoreRetentionType.year1;
+    /** InfluxDB 2: store the samples with whole seconds, to save disk space */
+    roundToSeconds?: boolean;
 
     constructor(daqstore: DaqStore = null) {
         if (daqstore) {
@@ -105,6 +107,7 @@ export class DaqStore {
             this.bucket = daqstore.bucket;
             this.database = daqstore.database;
             this.retention = daqstore.retention || DaqStoreRetentionType.year1;
+            this.roundToSeconds = daqstore.roundToSeconds;
         }
     }
 
@@ -112,7 +115,8 @@ export class DaqStore {
         if (this.type === store.type && this.bucket === store.bucket && this.url === store.url &&
             this.host === store.host && this.tableName === store.tableName && this.configurationString === store.configurationString &&
             this.organization === store.organization && this.database === store.database &&
-            (this.credentials && StoreCredentials.isEquals(this.credentials, store.credentials)) && this.retention === store.retention) {
+            (this.credentials && StoreCredentials.isEquals(this.credentials, store.credentials)) && this.retention === store.retention &&
+            !!this.roundToSeconds === !!store.roundToSeconds) {
             return true;
         }
         return false;
