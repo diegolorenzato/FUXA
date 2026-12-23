@@ -120,8 +120,17 @@
 
                 <!-- Logger Column -->
                 <ng-container matColumnDef="logger">
-                    <mat-header-cell *matHeaderCellDef mat-sort-header> </mat-header-cell>
+                    <mat-header-cell *matHeaderCellDef>
+                        <mat-checkbox *ngIf="!readonly && isWithOptions && dataSource.filteredData.length" #allDaq class="daq-checkbox"
+                            [checked]="isAllDaqEnabled()" [indeterminate]="isSomeDaqEnabled()"
+                            (change)="onToggleAllDaq(allDaq)" matTooltip="{{'device.list-daq-all' | translate}}">
+                            {{'device.list-daq' | translate}}
+                        </mat-checkbox>
+                    </mat-header-cell>
                     <mat-cell *matCellDef="let element">
+                        <mat-checkbox *ngIf="!readonly && isWithOptions" class="daq-checkbox" [checked]="!!element.daq?.enabled"
+                            (change)="setDaqEnabled([element], $event.checked)" [aria-label]="'device.list-daq' | translate">
+                        </mat-checkbox>
                         <div *ngIf="element.daq">
                             <ng-container *ngIf="element.daq.restored">
                                 <mat-icon>settings_backup_restore</mat-icon>

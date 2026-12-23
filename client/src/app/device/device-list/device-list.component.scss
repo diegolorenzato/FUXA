@@ -114,8 +114,12 @@
     }
 
     .mat-column-logger {
-        flex: 0 0 110px;
+        flex: 0 0 150px;
         font-size: 10px;
+    }
+
+    .daq-checkbox {
+        margin-left: -11px;
     }
 
     .mat-column-logger mat-icon {

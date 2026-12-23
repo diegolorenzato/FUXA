@@ -5,12 +5,13 @@ import { ChangeDetectorRef } from '@angular/core';
 import { MatTable as MatTable, MatTableDataSource as MatTableDataSource } from '@angular/material/table';
 import { MatPaginator as MatPaginator } from '@angular/material/paginator';
 import { MatMenuTrigger as MatMenuTrigger } from '@angular/material/menu';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MatSort } from '@angular/material/sort';
 import { SelectionModel } from '@angular/cdk/collections';
 import { TranslateService } from '@ngx-translate/core';
 
 import { TagOptionType, TagOptionsComponent } from './../tag-options/tag-options.component';
-import { Tag, Device, DeviceType, TAG_PREFIX } from '../../_models/device';
+import { Tag, TagDaq, Device, DeviceType, TAG_PREFIX } from '../../_models/device';
 import { ProjectService } from '../../_services/project.service';
 import { HmiService } from '../../_services/hmi.service';
 import { ConfirmDialogComponent } from '../../gui-helpers/confirm-dialog/confirm-dialog.component';
@@ -200,6 +201,41 @@ export class DeviceListComponent implements OnInit, AfterViewInit {
     /** Edit tag options like DAQ settings */
     onEditOptions(row) {
         this.editTagOptions([row]);
+    }
+
+    isAllDaqEnabled(): boolean {
+        return this.dataSource.filteredData.every((tag: any) => tag.daq?.enabled);
+    }
+
+    isSomeDaqEnabled(): boolean {
+        return !this.isAllDaqEnabled() && this.dataSource.filteredData.some((tag: any) => tag.daq?.enabled);
+    }
+
+    /** Enable or disable the DAQ of all tags shown by the filter, after confirmation */
+    onToggleAllDaq(checkbox: MatCheckbox) {
+        const enabled = checkbox.checked;
+        const tags = this.dataSource.filteredData.filter((tag: any) => !!tag.daq?.enabled !== enabled) as any as Tag[];
+        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+            disableClose: true,
+            data: { msg: this.translateService.instant(enabled ? 'msg.tags-daq-enable' : 'msg.tags-daq-disable', { value: tags.length }) },
+            position: { top: '60px' }
+        });
+        dialogRef.afterClosed().subscribe(result => {
+            if (result) {
+                this.setDaqEnabled(tags, enabled);
+            } else {
+                checkbox.checked = this.isAllDaqEnabled();
+                checkbox.indeterminate = this.isSomeDaqEnabled();
+                this.changeDetector.markForCheck();
+            }
+        });
+    }
+
+    setDaqEnabled(tags: Tag[], enabled: boolean) {
+        tags.forEach(tag => {
+            tag.daq = Object.assign(new TagDaq(enabled, false, 60), tag.daq, { enabled });
+        });
+        this.projectService.setDeviceTags(this.deviceSelected);
     }
 
     onAddTag() {
