@@ -63,7 +63,7 @@ module.exports = {
                     if (query.to === query.from) {  // current values
                         res.json(dbfncs);
                     } else {
-                        const timeChunks = utils.chunkTimeRange(query.from, query.to, TIME_CHUNK_SIZE);
+                        const timeChunks = utils.chunkTimeRange(query.from, query.to, runtime.settings?.daqstore?.type === 'influxDB' ? 0 : TIME_CHUNK_SIZE);   // InfluxDB downsamples the whole range
                         (async () => {
                             const values = [];
                             // Process one tag and time chunk at a time to avoid concurrent

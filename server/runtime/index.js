@@ -304,7 +304,7 @@ function init(_io, _api, _settings, _log, eventsMain) {
                         });
                         return;
                     }
-                    const timeChunks = utils.chunkTimeRange(msg.from, msg.to, msg.chunked ? TIME_CHUNK_SIZE : 0);
+                    const timeChunks = utils.chunkTimeRange(msg.from, msg.to, msg.chunked && settings.daqstore?.type !== 'influxDB' ? TIME_CHUNK_SIZE : 0);   // InfluxDB downsamples the whole range
                     const processChunks = async () => {
                         var counter = 1;
                         for (const chunk of timeChunks) {

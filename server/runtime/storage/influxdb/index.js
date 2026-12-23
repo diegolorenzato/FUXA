@@ -24,6 +24,18 @@ const WRITE_RETRY_OPTIONS = {
     maxBufferLines: 300000
 };
 
+// Longer ranges are returned as averages, with a limited number of points
+const RAW_RANGE_MS = 25 * 60 * 60 * 1000;
+const MAX_POINTS = 4000;
+
+function getDownsampling(rangeMs) {
+    if (rangeMs <= RAW_RANGE_MS) {
+        return '';
+    }
+    const every = Math.ceil(rangeMs / 1000 / MAX_POINTS);
+    return ` |> toFloat() |> aggregateWindow(every: ${every}s, fn: mean, createEmpty: false)`;
+}
+
 function Influx(_settings, _log, _currentStorate) {
 
     var settings = _settings;               // Application settings
@@ -202,19 +214,19 @@ function Influx(_settings, _log, _currentStorate) {
                         reject(error);
                     });
                 } else {
-                    const query = flux`from(bucket: ${settings.daqstore.bucket}) |> range(start: ${new Date(fromts)}, stop: ${new Date(tots)}) |> filter(fn: (r) => r.id == ${String(tagid)})`;
+                    const query = flux`from(bucket: ${settings.daqstore.bucket}) |> range(start: ${new Date(fromts)}, stop: ${new Date(tots)}) |> filter(fn: (r) => r._measurement == ${String(tagid)} and r._field == "value")`.toString() + getDownsampling(tots - fromts);
                     var result = [];
                     queryApi.queryRows(query, {
                         next(row, tableMeta) {
                             const o = tableMeta.toObject(row);
-                            result = result.concat({ dt: new Date(o._time).getTime(), value: o._value });
+                            result.push({ dt: new Date(o._time).getTime(), value: o._value });
                         },
                         error(error) {
                             logger.error(`influxdb-getDaqValue failed! ${error}`);
                             reject(error);
                         },
                         complete() {
-                            resolve(result);
+                            resolve(result.sort((a, b) => a.dt - b.dt));
                         }
                     });
                 }
